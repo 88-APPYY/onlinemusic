@@ -227,6 +227,7 @@
             let audioContext;
             let isPlaying = false;
             let playInterval;
+            let currentNoteIndex = 0;
 
             // 创建琴键
             notes.forEach((note, index) => {
@@ -252,7 +253,7 @@
             });
 
             // 播放音符
-            function playNote(key) {
+            function playNote(key, index = null) {
                 // 初始化音频上下文
                 if (!audioContext) {
                     audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -293,7 +294,7 @@
                 key.currentGainNode = gainNode;
 
                 // 高亮简谱中对应的音符
-                highlightSheetNote(key.dataset.number);
+                highlightSheetNote(key.dataset.number, index);
             }
 
             // 释放音符
@@ -313,10 +314,20 @@
             }
 
             // 高亮简谱中的音符
-            function highlightSheetNote(number) {
+            function highlightSheetNote(number, index = null) {
                 removeSheetHighlight();
-                const elements = sheetContent.querySelectorAll(`[data-note="${number}"]`);
-                elements.forEach(el => el.classList.add('note-highlight'));
+                
+                if (index !== null) {
+                    // 自动播放模式：只高亮当前索引位置的音符
+                    const element = sheetContent.querySelector(`[data-index="${index}"]`);
+                    if (element) {
+                        element.classList.add('note-highlight');
+                    }
+                } else {
+                    // 手动播放模式：高亮所有相同数字的音符
+                    const elements = sheetContent.querySelectorAll(`[data-note="${number}"]`);
+                    elements.forEach(el => el.classList.add('note-highlight'));
+                }
             }
 
             // 移除简谱中音符的高亮
@@ -341,6 +352,11 @@
 
             // 显示简谱
             function displaySheetMusic(sheet) {
+                // 先停止当前播放的歌曲
+                if (isPlaying) {
+                    stopSheetMusic();
+                }
+
                 if (!sheet) {
                     sheetTitle.textContent = '未找到简谱';
                     sheetContent.innerHTML = `<p class="text-gray-500">没有找到匹配的简谱，请尝试其他关键词</p>`;
@@ -350,32 +366,74 @@
 
                 sheetTitle.textContent = sheet.title;
 
-                // 格式化简谱，为每个音符添加标记
-                let formattedNotes = '';
-                const noteNumbers = sheet.notes.split('');
+                // 解析简谱，为每个音符添加唯一索引
+                const noteSequence = [];
+                let currentNote = '';
 
-                noteNumbers.forEach(char => {
-                    // 检查是否是音符
-                    const isNote = notes.some(note => note.number.includes(char) || char === '\'');
+                // 先解析简谱，得到音符序列
+                for (let i = 0; i < sheet.notes.length; i++) {
+                    const char = sheet.notes[i];
 
-                    if (isNote) {
-                        // 处理带高音符号的音符
-                        if (char === '\'') {
-                            const lastNote = formattedNotes.split('<span').pop();
-                            if (lastNote && lastNote.includes('data-note')) {
-                                formattedNotes = formattedNotes.replace(/(<span data-note=")([^"]+)(")/g, `$1$2'$3`);
-                                return;
-                            }
-                        }
-
-                        formattedNotes += `<span data-note="${char}">${char}</span>`;
+                    if (char.match(/[1-7]|\'/)) {
+                        currentNote += char;
                     } else {
+                        if (currentNote) {
+                            noteSequence.push({ type: 'note', value: currentNote });
+                            currentNote = '';
+                        }
+                        if (char.trim()) {
+                            noteSequence.push({ type: 'pause', value: char });
+                        }
+                    }
+                }
+
+                if (currentNote) {
+                    noteSequence.push({ type: 'note', value: currentNote });
+                }
+
+                // 格式化简谱，为每个音符添加标记和唯一索引
+                let formattedNotes = '';
+                let noteIndex = 0;
+                let inNote = false;
+
+                for (let i = 0; i < sheet.notes.length; i++) {
+                    const char = sheet.notes[i];
+
+                    if (char.match(/[1-7]/)) {
+                        // 开始一个新音符
+                        if (inNote) {
+                            // 结束前一个音符
+                            formattedNotes += '</span>';
+                        }
+                        inNote = true;
+                        // 查找这个音符在序列中的位置
+                        // 这里需要更复杂的逻辑来正确匹配索引
+                        // 简化处理：直接使用递增的索引
+                        formattedNotes += `<span data-note="${char}" data-index="${noteIndex}">${char}`;
+                        noteIndex++;
+                    } else if (char === '\'' && inNote) {
+                        // 高音符号，添加到当前音符
+                        formattedNotes += char;
+                        // 更新 data-note 属性
+                        formattedNotes = formattedNotes.replace(/data-note="([^"]+)"/, `data-note="$1'"`);
+                    } else {
+                        // 非音符字符
+                        if (inNote) {
+                            formattedNotes += '</span>';
+                            inNote = false;
+                        }
                         formattedNotes += char;
                     }
-                });
+                }
+
+                if (inNote) {
+                    formattedNotes += '</span>';
+                }
 
                 sheetContent.innerHTML = formattedNotes;
                 playSheetBtn.disabled = false;
+                // 重置当前音符索引
+                currentNoteIndex = 0;
             }
 
             // 播放简谱
@@ -416,26 +474,29 @@
                     noteSequence.push({ type: 'note', value: currentNote });
                 }
 
-                // 播放音符序列
-                let index = 0;
+                // 重置当前音符索引
+                currentNoteIndex = 0;
+                let displayIndex = 0; // 用于高亮显示的索引
 
+                // 播放音符序列
                 playInterval = setInterval(() => {
-                    if (index >= noteSequence.length) {
+                    if (currentNoteIndex >= noteSequence.length) {
                         stopSheetMusic();
                         return;
                     }
 
-                    const item = noteSequence[index];
+                    const item = noteSequence[currentNoteIndex];
 
                     if (item.type === 'note') {
                         const keyElement = keyElements.find(key => key.dataset.number === item.value);
                         if (keyElement) {
-                            playNote(keyElement);
+                            playNote(keyElement, displayIndex);
                             setTimeout(() => releaseNote(keyElement), 300);
+                            displayIndex++;
                         }
                     }
 
-                    index++;
+                    currentNoteIndex++;
                 }, 400); // 每个音符间隔400ms
             }
 
