@@ -1,0 +1,47 @@
+@tailwind utilities;
+
+@layer utilities {
+    .key-shadow {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), inset 0 -4px 0 0 rgba(0, 0, 0, 0.1);
+    }
+    .key-shadow-active {
+        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1), inset 0 -2px 0 0 rgba(0, 0, 0, 0.1);
+    }
+    .black-key-shadow {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1), inset 0 -2px 0 0 rgba(255, 255, 255, 0.1);
+    }
+    .black-key-shadow-active {
+        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), inset 0 -1px 0 0 rgba(255, 255, 255, 0.1);
+    }
+    .keyboard-hint {
+        background-color: rgba(22, 93, 255, 0.1);
+        border-radius: 4px;
+        padding: 2px 6px;
+        font-weight: bold;
+    }
+    .sheet-music {
+        line-height: 2.5;
+        letter-spacing: 0.2em;
+        font-family: monospace;
+    }
+    .note-highlight {
+        background-color: rgba(255, 125, 0, 0.2);
+        padding: 0 4px;
+        border-radius: 3px;
+    }
+}
+
+.white-key {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.white-key:active,
+.white-key.active {
+    transform: translateY(2px);
+}
+
+.white-key.active {
+    background-color: #f3f4f6 !important;
+    box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1), inset 0 -2px 0 0 rgba(0, 0, 0, 0.1) !important;
+}
