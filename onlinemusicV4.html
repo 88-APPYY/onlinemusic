@@ -313,8 +313,8 @@
                 highlightSheetNote(key.dataset.number, index);
             }
 
-            // 释放音符
-            function releaseNote(key) {
+            // 恢复琴键样式（不影响高亮）
+            function releaseKeyStyle(key) {
                 // 恢复琴键样式
                 key.classList.remove('key-shadow-active', 'bg-gray-100');
                 key.classList.add('key-shadow');
@@ -324,25 +324,41 @@
                     noteDisplay.style.opacity = '0';
                     noteDisplay.style.transform = 'translate(-50%, 0)';
                 }, 300);
+            }
 
+            // 释放音符（手动播放模式使用，会移除所有高亮）
+            function releaseNote(key) {
+                releaseKeyStyle(key);
                 // 移除简谱中音符的高亮
                 removeSheetHighlight();
             }
 
             // 高亮简谱中的音符
             function highlightSheetNote(number, index = null) {
-                removeSheetHighlight();
+                // 不再移除所有高亮，让每个音符的高亮独立管理
                 
                 if (index !== null) {
                     // 自动播放模式：只高亮当前索引位置的音符
                     const element = sheetContent.querySelector(`[data-index="${index}"]`);
-                    if (element) {
+                    if (element && !element.classList.contains('note-highlight')) {
                         element.classList.add('note-highlight');
+                        // 设置定时器，在音频播放结束后移除高亮（500ms，与音频播放时间一致）
+                        setTimeout(() => {
+                            element.classList.remove('note-highlight');
+                        }, 500);
                     }
                 } else {
                     // 手动播放模式：高亮所有相同数字的音符
                     const elements = sheetContent.querySelectorAll(`[data-note="${number}"]`);
-                    elements.forEach(el => el.classList.add('note-highlight'));
+                    elements.forEach(el => {
+                        if (!el.classList.contains('note-highlight')) {
+                            el.classList.add('note-highlight');
+                            // 设置定时器，在音频播放结束后移除高亮（500ms，与音频播放时间一致）
+                            setTimeout(() => {
+                                el.classList.remove('note-highlight');
+                            }, 500);
+                        }
+                    });
                 }
             }
 
@@ -507,7 +523,9 @@
                         const keyElement = keyElements.find(key => key.dataset.number === item.value);
                         if (keyElement) {
                             playNote(keyElement, displayIndex);
-                            setTimeout(() => releaseNote(keyElement), 300);
+                            // 使用 releaseKeyStyle 而不是 releaseNote，这样不会影响高亮
+                            // 高亮会在 highlightSheetNote 中通过 setTimeout 自动移除（500ms）
+                            setTimeout(() => releaseKeyStyle(keyElement), 300);
                             displayIndex++;
                         }
                     }
