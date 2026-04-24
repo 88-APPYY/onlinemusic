@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简易钢琴键盘</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#FF7D00',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen font-inter p-4">
+    <div class="w-full max-w-6xl mx-auto">
+        <header class="text-center mb-8 pt-6">
+            <h1 class="text-[clamp(1.8rem,5vw,2.5rem)] font-bold text-dark mb-2">简易钢琴键盘</h1>
+            <p class="text-gray-600 text-lg">点击琴键或使用键盘演奏音乐，感受音符的魅力</p>
+        </header>
+
+        <main class="bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8">
+            <div class="relative w-full aspect-[8/3] max-w-3xl mx-auto mb-10">
+                <div id="keyboard" class="relative w-full h-full flex rounded-lg overflow-hidden shadow-lg">
+                    <!-- 琴键将通过JavaScript动态生成 -->
+                </div>
+
+                <div id="note-display"
+                    class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-4 bg-primary text-white px-6 py-3 rounded-lg shadow-lg text-xl font-semibold transition-all duration-300 opacity-0">
+                    <span id="note-name">C</span>
+                </div>
+            </div>
+
+            <div class="mt-8 mb-10 text-center">
+                <div class="inline-flex items-center gap-4 bg-gray-100 rounded-xl p-4">
+                    <i class="fa fa-info-circle text-primary text-xl"></i>
+                    <p class="text-gray-700">点击白色琴键或使用键盘 <span class="keyboard-hint">A/1</span><span
+                            class="keyboard-hint">S/2</span><span class="keyboard-hint">D/3</span><span
+                            class="keyboard-hint">F/4</span><span class="keyboard-hint">G/5</span><span
+                            class="keyboard-hint">H/6</span><span class="keyboard-hint">J/7</span><span
+                            class="keyboard-hint">K/8</span> 演奏对应的音符 (C, D, E, F, G, A, B, C1)</p>
+                </div>
+            </div>
+
+            <!-- 简谱搜索和展示区域 -->
+            <div class="mt-12">
+                <h2 class="text-2xl font-bold text-dark mb-6 text-center">经典简谱库</h2>
+
+                <div class="flex flex-col md:flex-row gap-6">
+                    <!-- 搜索区域 -->
+                    <div class="w-full md:w-1/3">
+                        <div class="bg-gray-50 p-6 rounded-xl shadow-md">
+                            <h3 class="text-xl font-semibold mb-4 text-primary">搜索简谱</h3>
+                            <div class="flex mb-4">
+                                <input type="text" id="sheet-search"
+                                    class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                    placeholder="（搜索）输入歌曲名称...">
+                                <button id="search-btn"
+                                    class="bg-primary text-white px-4 py-2 rounded-r-lg hover:bg-primary/90 transition-colors">
+                                    <i class="fa fa-search"></i> 本地搜索
+                                </button>
+                                <button id="search-btn-1"
+                                    class="bg-primary text-white px-4 py-2 rounded-r-lg hover:bg-primary/90 transition-colors">
+                                    <i class="fa fa-search"></i> 联网搜索
+                                </button>
+                            </div>
+
+                            <div class="mb-4">
+                                <h4 class="font-medium text-gray-700 mb-2">热门推荐</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <button
+                                        class="popular-sheet bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded-full text-sm transition-colors">小星星</button>
+                                    <button
+                                        class="popular-sheet bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded-full text-sm transition-colors">欢乐颂</button>
+                                    <button
+                                        class="popular-sheet bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded-full text-sm transition-colors">生日歌</button>
+                                    <button
+                                        class="popular-sheet bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded-full text-sm transition-colors">两只老虎</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="font-medium text-gray-700 mb-2">音符对应表</h4>
+                                <div class="grid grid-cols-2 gap-2 text-sm">
+                                    <div><span class="keyboard-hint">A/1</span> - 1 (C)</div>
+                                    <div><span class="keyboard-hint">S/2</span> - 2 (D)</div>
+                                    <div><span class="keyboard-hint">D/3</span> - 3 (E)</div>
+                                    <div><span class="keyboard-hint">F/4</span> - 4 (F)</div>
+                                    <div><span class="keyboard-hint">G/5</span> - 5 (G)</div>
+                                    <div><span class="keyboard-hint">H/6</span> - 6 (A)</div>
+                                    <div><span class="keyboard-hint">J/7</span> - 7 (B)</div>
+                                    <div><span class="keyboard-hint">K/8</span> - 1' (C1)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 简谱展示区域 -->
+                    <div class="w-full md:w-2/3">
+                        <div class="bg-gray-50 p-6 rounded-xl shadow-md h-full">
+                            <h3 class="text-xl font-semibold mb-4 text-primary" id="sheet-title">请选择或搜索一首歌曲</h3>
+
+                            <div id="sheet-content"
+                                class="sheet-music text-lg md:text-xl text-center py-8 border border-dashed border-gray-300 rounded-lg">
+                                <p class="text-gray-500">简谱将显示在这里</p>
+                                <p class="text-gray-400 text-sm mt-2">选择热门推荐或搜索歌曲名称</p>
+                            </div>
+
+                            <div class="mt-4 flex justify-center gap-3">
+                                <button id="play-sheet"
+                                    class="bg-secondary text-white px-4 py-2 rounded-lg hover:bg-secondary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    disabled>
+                                    <i class="fa fa-play"></i> 自动播放
+                                </button>
+                                <button id="stop-sheet"
+                                    class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    disabled>
+                                    <i class="fa fa-stop"></i> 停止
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="mt-8 text-center text-gray-500 text-sm mb-6">
+            <p>🎹 简易钢琴键盘 | 享受音乐的乐趣</p>
+        </footer>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/audio-manager.js"></script>
+    <script src="js/ui-manager.js"></script>
+    <script src="js/sheet-player.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
