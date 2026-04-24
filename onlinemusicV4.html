@@ -49,10 +49,26 @@
                 letter-spacing: 0.2em;
                 font-family: monospace;
             }
+            .sheet-music span {
+                position: relative;
+                transition: all 0.2s ease;
+            }
             .note-highlight {
-                background-color: rgba(255, 125, 0, 0.2);
-                padding: 0 4px;
+                color: #FF7D00;
+            }
+            .note-highlight::before {
+                content: '';
+                position: absolute;
+                top: -2px;
+                left: -2px;
+                right: -2px;
+                bottom: -2px;
+                background-color: rgba(255, 125, 0, 0.3);
                 border-radius: 3px;
+                box-shadow: 0 0 0 2px rgba(255, 125, 0, 0.5);
+                z-index: -1;
+                transform: scale(1.1);
+                transition: all 0.2s ease;
             }
         }
     </style>
